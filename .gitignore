@@ -4,3 +4,5 @@ runs/
 .venv-opencv/
 __pycache__/
 *.pyc
+
+TrackEval/
