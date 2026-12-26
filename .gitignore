@@ -1,0 +1,6 @@
+outputs/
+runs/
+.venv/
+.venv-opencv/
+__pycache__/
+*.pyc
