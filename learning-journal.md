@@ -47,8 +47,39 @@ For each day, record the goal, settings, results, errors, explanation and next q
 | MOT17-05-FRCNN | 40.815 | 54.518 | 40.065 | 75 |
 | Combined | 32.222 | 45.913 | 39.824 | 124 |
 
+<!-- All the result's Obtained -->
+
 ### Reflection
 
 - IDF1 measures identity consistency, while MOTA combines missed detections, false positives, and ID switches. Reading both helps distinguish identity-tracking quality from overall tracking errors.
 - MOT17-05-FRCNN had the most ID switches (75). In visual inspection, it appeared blurrier and more crowded, with traffic and cars that may occlude pedestrians. These conditions could make identity matching harder, though the scores alone do not establish the cause.
 - MOT17-05-FRCNN had 419 frames and 68 GT identities, compared with 301 frames and 42 GT identities in MOT17-02-FRCNN. Its greater length and number of people may also contribute to having more opportunities for ID switches.
+
+### Day 6 — Occlusion, crowds, and ReID
+
+### Goal
+Study how occlusion affects multi-object tracking and compare BoT-SORT with ReID disabled and enabled.
+
+### Experiment
+Ran both BoT-SORT variants on MOT17-02-FRCNN, MOT17-04-FRCNN, and MOT17-05-FRCNN using the same YOLO11n detector and inference settings. The only changed setting was `with_reid`.
+
+| Tracker | HOTA | IDF1 | ID switches |
+|---|---:|---:|---:|
+| BoT-SORT, ReID off | 40.218 | 46.292 | 101 |
+| BoT-SORT, ReID on | 39.924 | 46.177 | 126 |
+
+### Findings
+On these three MOT17 sequences, enabling ReID increased ID switches by 25 and slightly reduced combined HOTA and IDF1. Results varied by sequence. MOT17-05 had the highest ID-switch count in both runs: 54 with ReID off and 61 with ReID on.
+
+Appearance features can help reconnect a person after a brief occlusion, but they can also lead to incorrect associations when people look similar or detections are small, blurry, or partly hidden. In this experiment, ReID did not improve combined identity tracking.
+
+### Annotated ID-switch examples
+- **Frame 51, GT person 2:** A car blocks the person. The tracker changes identity after the occlusion. Likely cause: the occlusion interrupted the association.
+- **Frame 65, GT person 14:** The person remains hidden behind a car, then reappears with a new tracker ID. Likely cause: prolonged hiding.
+- **Frame 99, GT person 107:** A cyclist and another pedestrian block the person. The person is detected again, but the ReID-off tracker changes ID from 13 to 88. Likely cause: temporary occlusion followed by an association switch.
+
+### Reflection
+ReID can provide a useful appearance cue, but it does not guarantee correct identity matching. Crowds increase overlap and occlusion, which makes associations harder. The measured results show that adding ReID can affect detection and identity metrics differently, so results should be checked across multiple sequences.
+
+### Scope
+The Day 6 comparison and annotated examples were completed using the three MOT17 sequences listed above.
